@@ -1,78 +1,80 @@
 # CLAUDE.md
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
-
-## Project status
-
-The repository is in a pre-scaffolding state — only `LICENSE` (MIT) and a stub `README.md` exist. There is no Python package, no tests, no build config yet. Treat the first task in any new session as "is the scaffold here?" — if not, create it before adding features.
-
-### First scaffolding session — ordering
-
-When the scaffold lands, build in this order. The `fhir_client.py` seam is the architectural lynchpin; validate it with one resource before committing five tools to it.
-
-1. `pyproject.toml` (`[project].name = "fhir-mcp"`) + minimal `fhir_mcp/__init__.py` + `fhir_mcp/__main__.py`.
-2. `fhir_client.py` with a `FhirClient` protocol and a `LocalBundleClient` impl reading a Synthea bundle from `data/synthea/`.
-3. One resource tool end-to-end (Patient) wired into a running MCP server, tested against a local Synthea bundle, **before** adding Observation, MedicationRequest, Condition, Encounter.
-4. Defer `compute_adherence` and `routing/` until the classifier artifact exists (see below).
+Guidance for Claude Code (claude.ai/code) when working in this repository.
 
 ## What this project is
 
-`fhir-mcp` is a Python **Model Context Protocol (MCP)** server that exposes **FHIR R4B** resources as tools an LLM agent can call. The five primary resource tools are **Patient, Observation, MedicationRequest, Condition, Encounter**.
+`fhir-r4b-mcp` is a Python **Model Context Protocol** server exposing **FHIR
+R4B** resources as agent tools: Patient, Observation, MedicationRequest,
+Condition, Encounter, plus the composite `compute_adherence`.
 
-Resources must conform to **FHIR R4B specifically** — not R4 or R5. The shapes differ; Synthea must be invoked with an R4B-compatible profile (or a pre-generated R4B bundle source used) when producing test data.
+The scaffold exists and the package works. Current version is 0.2.0.
 
-The differentiator — and the reason this project exists — is one composite tool:
+**Distribution name is `fhir-r4b-mcp`, import package is `fhir_mcp`.** The short
+name `fhir-mcp` on PyPI belongs to an unrelated project by a different author.
+Never reintroduce it in install instructions, badges, the registry entry, or
+`[project].name`. There is a test that enforces this.
 
-- **`compute_adherence`** routes incoming questions between two pipelines based on a published classifier from a May 2026 preprint (Jani et al. — fill citation in when public):
-  - **structured-FHIR-wins-classification (AUC 0.997)** → route adherence-related questions to the **structured FHIR pipeline** (resource queries over Patient / MedicationRequest / Observation).
-  - **narrative-wins-QA (AUC 0.843)** → route free-form clinical questions to a **RAG pipeline** over narrative notes.
-  - The classifier **is not yet built**; weights/code location is **TBD**. Do not invent a substitute classifier — wait for the artifact or ask the user.
+## Layout
 
-The MCP surface is intentionally small. The value is that `compute_adherence` operationalizes the preprint's routing finding inside an MCP tool an agent can call directly.
+- `fhir_mcp/server.py` MCP server: tool registration, stdio and SSE apps, `/health`.
+- `fhir_mcp/__main__.py` CLI: argument and environment parsing, backend selection.
+- `fhir_mcp/backend/` the single seam between tools and data. `base.py` protocol,
+  `in_memory.py` bundle-backed, `hapi_proxy.py` live-server proxy (extra: `proxy`).
+- `fhir_mcp/tools/` one module per resource, sharing `_common.py` helpers.
+- `fhir_mcp/adherence/` `routing.py` intent router, `structured.py` calculation,
+  `narrative.py` notes, `compute.py` the tool.
+- `fhir_mcp/data/demo_bundle.json.gz` 8-patient R4B bundle shipped in the wheel.
+- `scripts/normalize_to_r4b.py` converts Synthea R4/R5 output to validated R4B.
 
-## Architecture
+## Invariants worth protecting
 
-The package will be laid out in three layers:
+These encode bugs that already shipped once. Breaking them is a regression.
 
-- `fhir_mcp/server.py` — MCP server entrypoint; registers tools with Anthropic's Python MCP SDK.
-- `fhir_mcp/fhir_client.py` — the **single seam** between tools and the underlying FHIR data source (local Synthea bundles or a live R4B server).
-- `fhir_mcp/tools/` — one module per FHIR resource, plus `compute_adherence`.
-- `fhir_mcp/routing/` — classifier + structured/RAG pipelines; only `compute_adherence` imports from here.
-
-Key architectural points that span files:
-
-- **Tool boundary = MCP tool, not Python function.** Each FHIR resource tool should accept a small, typed argument set (e.g. `patient_id`, search params) and return JSON-serialisable FHIR resources. Tools are the agent-facing contract; keep their signatures stable.
-- **Data source is pluggable.** The same tool implementations must work against (a) local Synthea bundles loaded from disk for tests/demo and (b) a live FHIR R4B server. Put that switch behind `fhir_client.py`; do not branch on it inside individual tools.
-- **`compute_adherence` is the only tool with routing logic.** All other tools are thin FHIR passthroughs. The classifier lives in `routing/classifier.py` and must be unit-testable without an MCP server running.
-- **MCP SDK is Anthropic's Python MCP SDK.** Follow the SDK's tool registration patterns; don't invent a parallel abstraction.
-
-## Distribution & hosting plan
-
-- **PyPI package name: `fhir-mcp`** — keep `pyproject.toml` `[project].name` consistent.
-- **Reference deployment: Oracle Cloud Always Free (ARM Ampere).** Anything platform-specific (systemd unit, Docker for arm64) should be ARM-compatible.
-- **Demo path: Claude Desktop.** README install instructions target Claude Desktop's MCP config; keep that flow working end-to-end.
-- **Listed in the public MCP server registry** once shipped.
-
-## Data
-
-Test/demo data is **Synthea-generated FHIR R4B bundles** (MIT licensed, no credentialing needed). Do not commit PHI; do not pull from real clinical sources.
+1. **R4B means R4B.** `import fhir.resources.bundle` gives **R5** models in
+   fhir.resources 8.x. Always validate against `fhir.resources.R4B.*`.
+   `tests/test_r4b_conformance.py` holds every shipped bundle to this.
+2. **`mcp` stays pinned `>=1.9,<2`.** The low-level `Server.list_tools()` and
+   `Server.call_tool()` decorators this server uses do not exist in mcp 2.x.
+3. **Never silently ignore a search parameter.** Unsupported criteria raise
+   `UnsupportedSearchCriteria`. An agent that asks for diabetic patients and
+   receives everyone may report them all as diabetic.
+4. **Never return a number the data cannot support.** `compute_adherence`
+   returns `status: "insufficient_data"` with a reason rather than `0.0`.
+5. **Patient scoping is an exact match on the final id segment**, never a suffix
+   match. Suffix matching let `patient_id: ""` return every patient's records.
+6. **Tool responses stay bounded.** Full resources for one patient can exceed an
+   agent's whole context window.
+7. **Logs go to stderr.** stdout carries the MCP protocol on stdio transport.
+8. **Do not claim what is not true.** No hosted endpoint exists, the server is
+   not in the MCP registry, and no trained classifier ships here. Accuracy
+   figures from unpublished work must not appear in tool descriptions or
+   payloads that an LLM reads as fact. `tests/test_no_unverifiable_claims.py`
+   guards this.
 
 ## Commands
 
-No build config exists yet. The first scaffolding session should set up `pyproject.toml` (hatchling or uv), `ruff` for lint+format, and `pytest`. Until then there are no working dev commands — do not document any here.
+```bash
+pip install -e ".[dev,proxy]"
+pytest -q
+ruff check . && ruff format --check .
+mypy
+python -m fhir_mcp                                     # bundled demo data, stdio
+python -m fhir_mcp --transport sse --port 8000         # then GET /health
+python scripts/validate_bundle.py <bundle.json.gz>     # R4B validation
+```
+
+## Data
+
+Synthetic Synthea data only. No PHI, no real clinical sources. The server has no
+authentication, audit logging, or de-identification, and is not a
+HIPAA-compliant component.
 
 ## Project skills (in `.claude/skills/`)
 
-This project ships with five skills that constrain how sessions plan and build:
+`writing-plans`, `executing-plans`, `test-driven-development`,
+`dispatching-parallel-agents`, `karpathy-guidelines`.
 
-- `writing-plans` — required format for implementation plans (header, checkbox tasks, TDD steps, no placeholders). Plans live at `docs/superpowers/plans/YYYY-MM-DD-<name>.md`.
-- `executing-plans` — load + execute an approved plan task by task.
-- `test-driven-development` — mandatory for all production code. Red-green-refactor with watch-the-test-fail; see `testing-anti-patterns.md` for what to avoid.
-- `dispatching-parallel-agents` — use when 2+ independent tasks have no shared state (e.g. the four resource tools in Phase 3 of the current plan).
-- `karpathy-guidelines` — surface tradeoffs, simplicity first, surgical changes, goal-driven execution.
+## Branch policy
 
-The current implementation plan is `docs/superpowers/plans/2026-05-17-fhir-mcp-v0.1.0.md`. Resolve its pre-flight open questions before starting Phase 1.
-
-## Branch policy for this environment
-
-Develop on `claude/fhir-mcp-server-tNLYt`. Push to that branch only.
+Work on a `claude/*` branch and open a PR against `main`.

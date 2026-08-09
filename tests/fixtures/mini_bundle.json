@@ -7,7 +7,14 @@
       "resource": {
         "resourceType": "Patient",
         "id": "p1",
-        "name": [{"family": "Smith", "given": ["John"]}],
+        "name": [
+          {
+            "family": "Smith",
+            "given": [
+              "John"
+            ]
+          }
+        ],
         "gender": "male",
         "birthDate": "1960-03-15"
       }
@@ -16,7 +23,14 @@
       "resource": {
         "resourceType": "Patient",
         "id": "p2",
-        "name": [{"family": "Jones", "given": ["Jane"]}],
+        "name": [
+          {
+            "family": "Jones",
+            "given": [
+              "Jane"
+            ]
+          }
+        ],
         "gender": "female",
         "birthDate": "1972-07-22"
       }
@@ -25,7 +39,14 @@
       "resource": {
         "resourceType": "Patient",
         "id": "p3",
-        "name": [{"family": "Brown", "given": ["Bob"]}],
+        "name": [
+          {
+            "family": "Brown",
+            "given": [
+              "Bob"
+            ]
+          }
+        ],
         "gender": "male",
         "birthDate": "1985-11-05"
       }
@@ -44,7 +65,9 @@
             }
           ]
         },
-        "subject": {"reference": "Patient/p1"},
+        "subject": {
+          "reference": "Patient/p1"
+        },
         "effectiveDateTime": "2026-01-15",
         "valueQuantity": {
           "value": 142,
@@ -68,7 +91,9 @@
             }
           ]
         },
-        "subject": {"reference": "Patient/p2"},
+        "subject": {
+          "reference": "Patient/p2"
+        },
         "effectiveDateTime": "2026-02-10",
         "valueQuantity": {
           "value": 118,
@@ -92,7 +117,9 @@
             }
           ]
         },
-        "subject": {"reference": "Patient/p3"},
+        "subject": {
+          "reference": "Patient/p3"
+        },
         "effectiveDateTime": "2026-03-05",
         "valueQuantity": {
           "value": 105,
@@ -108,24 +135,48 @@
         "id": "med-p1-1",
         "status": "active",
         "intent": "order",
-        "medication": {
-          "concept": {
-            "coding": [
-              {
-                "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
-                "code": "860975",
-                "display": "metformin hydrochloride 500 MG Oral Tablet"
-              }
-            ],
-            "text": "metformin"
-          }
+        "subject": {
+          "reference": "Patient/p1"
         },
-        "subject": {"reference": "Patient/p1"},
         "authoredOn": "2026-01-01",
         "dispenseRequest": {
-          "quantity": {"value": 90, "unit": "tablet"},
+          "quantity": {
+            "value": 90,
+            "unit": "tablet"
+          },
           "numberOfRepeatsAllowed": 5
-        }
+        },
+        "medicationCodeableConcept": {
+          "coding": [
+            {
+              "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+              "code": "860975",
+              "display": "metformin hydrochloride 500 MG Oral Tablet"
+            }
+          ],
+          "text": "metformin"
+        },
+        "dosageInstruction": [
+          {
+            "sequence": 1,
+            "timing": {
+              "repeat": {
+                "frequency": 1,
+                "period": 1,
+                "periodUnit": "d"
+              }
+            },
+            "asNeededBoolean": false,
+            "doseAndRate": [
+              {
+                "doseQuantity": {
+                  "value": 1,
+                  "unit": "tablet"
+                }
+              }
+            ]
+          }
+        ]
       }
     },
     {
@@ -134,24 +185,48 @@
         "id": "med-p1-2",
         "status": "active",
         "intent": "order",
-        "medication": {
-          "concept": {
-            "coding": [
-              {
-                "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
-                "code": "860975",
-                "display": "metformin hydrochloride 500 MG Oral Tablet"
-              }
-            ],
-            "text": "metformin"
-          }
+        "subject": {
+          "reference": "Patient/p1"
         },
-        "subject": {"reference": "Patient/p1"},
         "authoredOn": "2026-04-01",
         "dispenseRequest": {
-          "quantity": {"value": 90, "unit": "tablet"},
+          "quantity": {
+            "value": 90,
+            "unit": "tablet"
+          },
           "numberOfRepeatsAllowed": 5
-        }
+        },
+        "medicationCodeableConcept": {
+          "coding": [
+            {
+              "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+              "code": "860975",
+              "display": "metformin hydrochloride 500 MG Oral Tablet"
+            }
+          ],
+          "text": "metformin"
+        },
+        "dosageInstruction": [
+          {
+            "sequence": 1,
+            "timing": {
+              "repeat": {
+                "frequency": 1,
+                "period": 1,
+                "periodUnit": "d"
+              }
+            },
+            "asNeededBoolean": false,
+            "doseAndRate": [
+              {
+                "doseQuantity": {
+                  "value": 1,
+                  "unit": "tablet"
+                }
+              }
+            ]
+          }
+        ]
       }
     },
     {
@@ -160,24 +235,41 @@
         "id": "med-p2-1",
         "status": "active",
         "intent": "order",
-        "medication": {
-          "concept": {
-            "coding": [
-              {
-                "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
-                "code": "860975",
-                "display": "metformin hydrochloride 500 MG Oral Tablet"
-              }
-            ],
-            "text": "metformin"
-          }
+        "subject": {
+          "reference": "Patient/p2"
         },
-        "subject": {"reference": "Patient/p2"},
         "authoredOn": "2026-01-15",
-        "dispenseRequest": {
-          "quantity": {"value": 90, "unit": "tablet"},
-          "numberOfRepeatsAllowed": 3
-        }
+        "medicationCodeableConcept": {
+          "coding": [
+            {
+              "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+              "code": "860975",
+              "display": "metformin hydrochloride 500 MG Oral Tablet"
+            }
+          ],
+          "text": "metformin"
+        },
+        "dosageInstruction": [
+          {
+            "sequence": 1,
+            "timing": {
+              "repeat": {
+                "frequency": 1,
+                "period": 1,
+                "periodUnit": "d"
+              }
+            },
+            "asNeededBoolean": false,
+            "doseAndRate": [
+              {
+                "doseQuantity": {
+                  "value": 1,
+                  "unit": "tablet"
+                }
+              }
+            ]
+          }
+        ]
       }
     },
     {
@@ -186,24 +278,41 @@
         "id": "med-p3-1",
         "status": "active",
         "intent": "order",
-        "medication": {
-          "concept": {
-            "coding": [
-              {
-                "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
-                "code": "860975",
-                "display": "metformin hydrochloride 500 MG Oral Tablet"
-              }
-            ],
-            "text": "metformin"
-          }
+        "subject": {
+          "reference": "Patient/p3"
         },
-        "subject": {"reference": "Patient/p3"},
         "authoredOn": "2026-02-01",
-        "dispenseRequest": {
-          "quantity": {"value": 90, "unit": "tablet"},
-          "numberOfRepeatsAllowed": 3
-        }
+        "medicationCodeableConcept": {
+          "coding": [
+            {
+              "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+              "code": "860975",
+              "display": "metformin hydrochloride 500 MG Oral Tablet"
+            }
+          ],
+          "text": "metformin"
+        },
+        "dosageInstruction": [
+          {
+            "sequence": 1,
+            "timing": {
+              "repeat": {
+                "frequency": 1,
+                "period": 1,
+                "periodUnit": "d"
+              }
+            },
+            "asNeededBoolean": false,
+            "doseAndRate": [
+              {
+                "doseQuantity": {
+                  "value": 1,
+                  "unit": "tablet"
+                }
+              }
+            ]
+          }
+        ]
       }
     },
     {
@@ -227,7 +336,9 @@
             }
           ]
         },
-        "subject": {"reference": "Patient/p1"}
+        "subject": {
+          "reference": "Patient/p1"
+        }
       }
     },
     {
@@ -251,7 +362,9 @@
             }
           ]
         },
-        "subject": {"reference": "Patient/p2"}
+        "subject": {
+          "reference": "Patient/p2"
+        }
       }
     },
     {
@@ -275,7 +388,9 @@
             }
           ]
         },
-        "subject": {"reference": "Patient/p3"}
+        "subject": {
+          "reference": "Patient/p3"
+        }
       }
     },
     {
@@ -283,19 +398,18 @@
         "resourceType": "Encounter",
         "id": "enc-p1-1",
         "status": "finished",
-        "class": [
-          {
-            "coding": [
-              {
-                "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
-                "code": "AMB",
-                "display": "ambulatory"
-              }
-            ]
-          }
-        ],
-        "subject": {"reference": "Patient/p1"},
-        "actualPeriod": {"start": "2026-01-15", "end": "2026-01-15"}
+        "class": {
+          "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+          "code": "AMB",
+          "display": "ambulatory"
+        },
+        "subject": {
+          "reference": "Patient/p1"
+        },
+        "period": {
+          "start": "2026-01-15",
+          "end": "2026-01-15"
+        }
       }
     },
     {
@@ -303,19 +417,18 @@
         "resourceType": "Encounter",
         "id": "enc-p2-1",
         "status": "finished",
-        "class": [
-          {
-            "coding": [
-              {
-                "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
-                "code": "AMB",
-                "display": "ambulatory"
-              }
-            ]
-          }
-        ],
-        "subject": {"reference": "Patient/p2"},
-        "actualPeriod": {"start": "2026-02-10", "end": "2026-02-10"}
+        "class": {
+          "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+          "code": "AMB",
+          "display": "ambulatory"
+        },
+        "subject": {
+          "reference": "Patient/p2"
+        },
+        "period": {
+          "start": "2026-02-10",
+          "end": "2026-02-10"
+        }
       }
     },
     {
@@ -323,19 +436,18 @@
         "resourceType": "Encounter",
         "id": "enc-p3-1",
         "status": "finished",
-        "class": [
-          {
-            "coding": [
-              {
-                "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
-                "code": "AMB",
-                "display": "ambulatory"
-              }
-            ]
-          }
-        ],
-        "subject": {"reference": "Patient/p3"},
-        "actualPeriod": {"start": "2026-03-05", "end": "2026-03-05"}
+        "class": {
+          "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+          "code": "AMB",
+          "display": "ambulatory"
+        },
+        "subject": {
+          "reference": "Patient/p3"
+        },
+        "period": {
+          "start": "2026-03-05",
+          "end": "2026-03-05"
+        }
       }
     },
     {
@@ -352,7 +464,9 @@
             }
           ]
         },
-        "subject": {"reference": "Patient/p1"},
+        "subject": {
+          "reference": "Patient/p1"
+        },
         "content": [
           {
             "attachment": {
@@ -377,7 +491,9 @@
             }
           ]
         },
-        "subject": {"reference": "Patient/p2"},
+        "subject": {
+          "reference": "Patient/p2"
+        },
         "content": [
           {
             "attachment": {
@@ -402,7 +518,9 @@
             }
           ]
         },
-        "subject": {"reference": "Patient/p3"},
+        "subject": {
+          "reference": "Patient/p3"
+        },
         "content": [
           {
             "attachment": {
@@ -411,6 +529,909 @@
             }
           }
         ]
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "MedicationAdministration",
+        "id": "admin-p2-1",
+        "status": "completed",
+        "medicationCodeableConcept": {
+          "coding": [
+            {
+              "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+              "code": "860975",
+              "display": "metformin hydrochloride 500 MG Oral Tablet"
+            }
+          ],
+          "text": "metformin"
+        },
+        "subject": {
+          "reference": "Patient/p2"
+        },
+        "effectiveDateTime": "2026-01-02"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "MedicationAdministration",
+        "id": "admin-p2-2",
+        "status": "completed",
+        "medicationCodeableConcept": {
+          "coding": [
+            {
+              "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+              "code": "860975",
+              "display": "metformin hydrochloride 500 MG Oral Tablet"
+            }
+          ],
+          "text": "metformin"
+        },
+        "subject": {
+          "reference": "Patient/p2"
+        },
+        "effectiveDateTime": "2026-01-03"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "MedicationAdministration",
+        "id": "admin-p2-3",
+        "status": "completed",
+        "medicationCodeableConcept": {
+          "coding": [
+            {
+              "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+              "code": "860975",
+              "display": "metformin hydrochloride 500 MG Oral Tablet"
+            }
+          ],
+          "text": "metformin"
+        },
+        "subject": {
+          "reference": "Patient/p2"
+        },
+        "effectiveDateTime": "2026-01-04"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "MedicationAdministration",
+        "id": "admin-p2-4",
+        "status": "completed",
+        "medicationCodeableConcept": {
+          "coding": [
+            {
+              "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+              "code": "860975",
+              "display": "metformin hydrochloride 500 MG Oral Tablet"
+            }
+          ],
+          "text": "metformin"
+        },
+        "subject": {
+          "reference": "Patient/p2"
+        },
+        "effectiveDateTime": "2026-01-05"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "MedicationAdministration",
+        "id": "admin-p2-5",
+        "status": "completed",
+        "medicationCodeableConcept": {
+          "coding": [
+            {
+              "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+              "code": "860975",
+              "display": "metformin hydrochloride 500 MG Oral Tablet"
+            }
+          ],
+          "text": "metformin"
+        },
+        "subject": {
+          "reference": "Patient/p2"
+        },
+        "effectiveDateTime": "2026-01-06"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "MedicationAdministration",
+        "id": "admin-p2-6",
+        "status": "completed",
+        "medicationCodeableConcept": {
+          "coding": [
+            {
+              "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+              "code": "860975",
+              "display": "metformin hydrochloride 500 MG Oral Tablet"
+            }
+          ],
+          "text": "metformin"
+        },
+        "subject": {
+          "reference": "Patient/p2"
+        },
+        "effectiveDateTime": "2026-01-07"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "MedicationAdministration",
+        "id": "admin-p2-7",
+        "status": "completed",
+        "medicationCodeableConcept": {
+          "coding": [
+            {
+              "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+              "code": "860975",
+              "display": "metformin hydrochloride 500 MG Oral Tablet"
+            }
+          ],
+          "text": "metformin"
+        },
+        "subject": {
+          "reference": "Patient/p2"
+        },
+        "effectiveDateTime": "2026-01-08"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "MedicationAdministration",
+        "id": "admin-p2-8",
+        "status": "completed",
+        "medicationCodeableConcept": {
+          "coding": [
+            {
+              "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+              "code": "860975",
+              "display": "metformin hydrochloride 500 MG Oral Tablet"
+            }
+          ],
+          "text": "metformin"
+        },
+        "subject": {
+          "reference": "Patient/p2"
+        },
+        "effectiveDateTime": "2026-01-09"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "MedicationAdministration",
+        "id": "admin-p2-9",
+        "status": "completed",
+        "medicationCodeableConcept": {
+          "coding": [
+            {
+              "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+              "code": "860975",
+              "display": "metformin hydrochloride 500 MG Oral Tablet"
+            }
+          ],
+          "text": "metformin"
+        },
+        "subject": {
+          "reference": "Patient/p2"
+        },
+        "effectiveDateTime": "2026-01-10"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "MedicationAdministration",
+        "id": "admin-p2-10",
+        "status": "completed",
+        "medicationCodeableConcept": {
+          "coding": [
+            {
+              "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+              "code": "860975",
+              "display": "metformin hydrochloride 500 MG Oral Tablet"
+            }
+          ],
+          "text": "metformin"
+        },
+        "subject": {
+          "reference": "Patient/p2"
+        },
+        "effectiveDateTime": "2026-01-11"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "MedicationAdministration",
+        "id": "admin-p2-11",
+        "status": "completed",
+        "medicationCodeableConcept": {
+          "coding": [
+            {
+              "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+              "code": "860975",
+              "display": "metformin hydrochloride 500 MG Oral Tablet"
+            }
+          ],
+          "text": "metformin"
+        },
+        "subject": {
+          "reference": "Patient/p2"
+        },
+        "effectiveDateTime": "2026-01-12"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "MedicationAdministration",
+        "id": "admin-p2-12",
+        "status": "completed",
+        "medicationCodeableConcept": {
+          "coding": [
+            {
+              "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+              "code": "860975",
+              "display": "metformin hydrochloride 500 MG Oral Tablet"
+            }
+          ],
+          "text": "metformin"
+        },
+        "subject": {
+          "reference": "Patient/p2"
+        },
+        "effectiveDateTime": "2026-01-13"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "MedicationAdministration",
+        "id": "admin-p2-13",
+        "status": "completed",
+        "medicationCodeableConcept": {
+          "coding": [
+            {
+              "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+              "code": "860975",
+              "display": "metformin hydrochloride 500 MG Oral Tablet"
+            }
+          ],
+          "text": "metformin"
+        },
+        "subject": {
+          "reference": "Patient/p2"
+        },
+        "effectiveDateTime": "2026-01-14"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "MedicationAdministration",
+        "id": "admin-p2-14",
+        "status": "completed",
+        "medicationCodeableConcept": {
+          "coding": [
+            {
+              "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+              "code": "860975",
+              "display": "metformin hydrochloride 500 MG Oral Tablet"
+            }
+          ],
+          "text": "metformin"
+        },
+        "subject": {
+          "reference": "Patient/p2"
+        },
+        "effectiveDateTime": "2026-01-15"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "MedicationAdministration",
+        "id": "admin-p2-15",
+        "status": "completed",
+        "medicationCodeableConcept": {
+          "coding": [
+            {
+              "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+              "code": "860975",
+              "display": "metformin hydrochloride 500 MG Oral Tablet"
+            }
+          ],
+          "text": "metformin"
+        },
+        "subject": {
+          "reference": "Patient/p2"
+        },
+        "effectiveDateTime": "2026-01-16"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "MedicationAdministration",
+        "id": "admin-p3-1",
+        "status": "completed",
+        "medicationCodeableConcept": {
+          "coding": [
+            {
+              "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+              "code": "860975",
+              "display": "metformin hydrochloride 500 MG Oral Tablet"
+            }
+          ],
+          "text": "metformin"
+        },
+        "subject": {
+          "reference": "Patient/p3"
+        },
+        "effectiveDateTime": "2026-01-02"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "MedicationAdministration",
+        "id": "admin-p3-2",
+        "status": "completed",
+        "medicationCodeableConcept": {
+          "coding": [
+            {
+              "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+              "code": "860975",
+              "display": "metformin hydrochloride 500 MG Oral Tablet"
+            }
+          ],
+          "text": "metformin"
+        },
+        "subject": {
+          "reference": "Patient/p3"
+        },
+        "effectiveDateTime": "2026-01-03"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "MedicationAdministration",
+        "id": "admin-p3-3",
+        "status": "completed",
+        "medicationCodeableConcept": {
+          "coding": [
+            {
+              "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+              "code": "860975",
+              "display": "metformin hydrochloride 500 MG Oral Tablet"
+            }
+          ],
+          "text": "metformin"
+        },
+        "subject": {
+          "reference": "Patient/p3"
+        },
+        "effectiveDateTime": "2026-01-04"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "MedicationAdministration",
+        "id": "admin-p3-4",
+        "status": "completed",
+        "medicationCodeableConcept": {
+          "coding": [
+            {
+              "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+              "code": "860975",
+              "display": "metformin hydrochloride 500 MG Oral Tablet"
+            }
+          ],
+          "text": "metformin"
+        },
+        "subject": {
+          "reference": "Patient/p3"
+        },
+        "effectiveDateTime": "2026-01-05"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "MedicationAdministration",
+        "id": "admin-p3-5",
+        "status": "completed",
+        "medicationCodeableConcept": {
+          "coding": [
+            {
+              "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+              "code": "860975",
+              "display": "metformin hydrochloride 500 MG Oral Tablet"
+            }
+          ],
+          "text": "metformin"
+        },
+        "subject": {
+          "reference": "Patient/p3"
+        },
+        "effectiveDateTime": "2026-01-06"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "MedicationAdministration",
+        "id": "admin-p3-6",
+        "status": "completed",
+        "medicationCodeableConcept": {
+          "coding": [
+            {
+              "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+              "code": "860975",
+              "display": "metformin hydrochloride 500 MG Oral Tablet"
+            }
+          ],
+          "text": "metformin"
+        },
+        "subject": {
+          "reference": "Patient/p3"
+        },
+        "effectiveDateTime": "2026-01-07"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "MedicationAdministration",
+        "id": "admin-p3-7",
+        "status": "completed",
+        "medicationCodeableConcept": {
+          "coding": [
+            {
+              "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+              "code": "860975",
+              "display": "metformin hydrochloride 500 MG Oral Tablet"
+            }
+          ],
+          "text": "metformin"
+        },
+        "subject": {
+          "reference": "Patient/p3"
+        },
+        "effectiveDateTime": "2026-01-08"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "MedicationAdministration",
+        "id": "admin-p3-8",
+        "status": "completed",
+        "medicationCodeableConcept": {
+          "coding": [
+            {
+              "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+              "code": "860975",
+              "display": "metformin hydrochloride 500 MG Oral Tablet"
+            }
+          ],
+          "text": "metformin"
+        },
+        "subject": {
+          "reference": "Patient/p3"
+        },
+        "effectiveDateTime": "2026-01-09"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "MedicationAdministration",
+        "id": "admin-p3-9",
+        "status": "completed",
+        "medicationCodeableConcept": {
+          "coding": [
+            {
+              "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+              "code": "860975",
+              "display": "metformin hydrochloride 500 MG Oral Tablet"
+            }
+          ],
+          "text": "metformin"
+        },
+        "subject": {
+          "reference": "Patient/p3"
+        },
+        "effectiveDateTime": "2026-01-10"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "MedicationAdministration",
+        "id": "admin-p3-10",
+        "status": "completed",
+        "medicationCodeableConcept": {
+          "coding": [
+            {
+              "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+              "code": "860975",
+              "display": "metformin hydrochloride 500 MG Oral Tablet"
+            }
+          ],
+          "text": "metformin"
+        },
+        "subject": {
+          "reference": "Patient/p3"
+        },
+        "effectiveDateTime": "2026-01-11"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "MedicationAdministration",
+        "id": "admin-p3-11",
+        "status": "completed",
+        "medicationCodeableConcept": {
+          "coding": [
+            {
+              "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+              "code": "860975",
+              "display": "metformin hydrochloride 500 MG Oral Tablet"
+            }
+          ],
+          "text": "metformin"
+        },
+        "subject": {
+          "reference": "Patient/p3"
+        },
+        "effectiveDateTime": "2026-01-12"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "MedicationAdministration",
+        "id": "admin-p3-12",
+        "status": "completed",
+        "medicationCodeableConcept": {
+          "coding": [
+            {
+              "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+              "code": "860975",
+              "display": "metformin hydrochloride 500 MG Oral Tablet"
+            }
+          ],
+          "text": "metformin"
+        },
+        "subject": {
+          "reference": "Patient/p3"
+        },
+        "effectiveDateTime": "2026-01-13"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "MedicationAdministration",
+        "id": "admin-p3-13",
+        "status": "completed",
+        "medicationCodeableConcept": {
+          "coding": [
+            {
+              "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+              "code": "860975",
+              "display": "metformin hydrochloride 500 MG Oral Tablet"
+            }
+          ],
+          "text": "metformin"
+        },
+        "subject": {
+          "reference": "Patient/p3"
+        },
+        "effectiveDateTime": "2026-01-14"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "MedicationAdministration",
+        "id": "admin-p3-14",
+        "status": "completed",
+        "medicationCodeableConcept": {
+          "coding": [
+            {
+              "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+              "code": "860975",
+              "display": "metformin hydrochloride 500 MG Oral Tablet"
+            }
+          ],
+          "text": "metformin"
+        },
+        "subject": {
+          "reference": "Patient/p3"
+        },
+        "effectiveDateTime": "2026-01-15"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "MedicationAdministration",
+        "id": "admin-p3-15",
+        "status": "completed",
+        "medicationCodeableConcept": {
+          "coding": [
+            {
+              "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+              "code": "860975",
+              "display": "metformin hydrochloride 500 MG Oral Tablet"
+            }
+          ],
+          "text": "metformin"
+        },
+        "subject": {
+          "reference": "Patient/p3"
+        },
+        "effectiveDateTime": "2026-01-16"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "MedicationAdministration",
+        "id": "admin-p3-16",
+        "status": "completed",
+        "medicationCodeableConcept": {
+          "coding": [
+            {
+              "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+              "code": "860975",
+              "display": "metformin hydrochloride 500 MG Oral Tablet"
+            }
+          ],
+          "text": "metformin"
+        },
+        "subject": {
+          "reference": "Patient/p3"
+        },
+        "effectiveDateTime": "2026-01-17"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "MedicationAdministration",
+        "id": "admin-p3-17",
+        "status": "completed",
+        "medicationCodeableConcept": {
+          "coding": [
+            {
+              "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+              "code": "860975",
+              "display": "metformin hydrochloride 500 MG Oral Tablet"
+            }
+          ],
+          "text": "metformin"
+        },
+        "subject": {
+          "reference": "Patient/p3"
+        },
+        "effectiveDateTime": "2026-01-18"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "MedicationAdministration",
+        "id": "admin-p3-18",
+        "status": "completed",
+        "medicationCodeableConcept": {
+          "coding": [
+            {
+              "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+              "code": "860975",
+              "display": "metformin hydrochloride 500 MG Oral Tablet"
+            }
+          ],
+          "text": "metformin"
+        },
+        "subject": {
+          "reference": "Patient/p3"
+        },
+        "effectiveDateTime": "2026-01-19"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "MedicationAdministration",
+        "id": "admin-p3-19",
+        "status": "completed",
+        "medicationCodeableConcept": {
+          "coding": [
+            {
+              "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+              "code": "860975",
+              "display": "metformin hydrochloride 500 MG Oral Tablet"
+            }
+          ],
+          "text": "metformin"
+        },
+        "subject": {
+          "reference": "Patient/p3"
+        },
+        "effectiveDateTime": "2026-01-20"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "MedicationAdministration",
+        "id": "admin-p3-20",
+        "status": "completed",
+        "medicationCodeableConcept": {
+          "coding": [
+            {
+              "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+              "code": "860975",
+              "display": "metformin hydrochloride 500 MG Oral Tablet"
+            }
+          ],
+          "text": "metformin"
+        },
+        "subject": {
+          "reference": "Patient/p3"
+        },
+        "effectiveDateTime": "2026-01-21"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "MedicationAdministration",
+        "id": "admin-p3-21",
+        "status": "completed",
+        "medicationCodeableConcept": {
+          "coding": [
+            {
+              "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+              "code": "860975",
+              "display": "metformin hydrochloride 500 MG Oral Tablet"
+            }
+          ],
+          "text": "metformin"
+        },
+        "subject": {
+          "reference": "Patient/p3"
+        },
+        "effectiveDateTime": "2026-01-22"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "MedicationAdministration",
+        "id": "admin-p3-22",
+        "status": "completed",
+        "medicationCodeableConcept": {
+          "coding": [
+            {
+              "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+              "code": "860975",
+              "display": "metformin hydrochloride 500 MG Oral Tablet"
+            }
+          ],
+          "text": "metformin"
+        },
+        "subject": {
+          "reference": "Patient/p3"
+        },
+        "effectiveDateTime": "2026-01-23"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "MedicationAdministration",
+        "id": "admin-p3-23",
+        "status": "completed",
+        "medicationCodeableConcept": {
+          "coding": [
+            {
+              "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+              "code": "860975",
+              "display": "metformin hydrochloride 500 MG Oral Tablet"
+            }
+          ],
+          "text": "metformin"
+        },
+        "subject": {
+          "reference": "Patient/p3"
+        },
+        "effectiveDateTime": "2026-01-24"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "MedicationAdministration",
+        "id": "admin-p3-24",
+        "status": "completed",
+        "medicationCodeableConcept": {
+          "coding": [
+            {
+              "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+              "code": "860975",
+              "display": "metformin hydrochloride 500 MG Oral Tablet"
+            }
+          ],
+          "text": "metformin"
+        },
+        "subject": {
+          "reference": "Patient/p3"
+        },
+        "effectiveDateTime": "2026-01-25"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "MedicationAdministration",
+        "id": "admin-p3-25",
+        "status": "completed",
+        "medicationCodeableConcept": {
+          "coding": [
+            {
+              "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+              "code": "860975",
+              "display": "metformin hydrochloride 500 MG Oral Tablet"
+            }
+          ],
+          "text": "metformin"
+        },
+        "subject": {
+          "reference": "Patient/p3"
+        },
+        "effectiveDateTime": "2026-01-26"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "MedicationAdministration",
+        "id": "admin-p3-26",
+        "status": "completed",
+        "medicationCodeableConcept": {
+          "coding": [
+            {
+              "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+              "code": "860975",
+              "display": "metformin hydrochloride 500 MG Oral Tablet"
+            }
+          ],
+          "text": "metformin"
+        },
+        "subject": {
+          "reference": "Patient/p3"
+        },
+        "effectiveDateTime": "2026-01-27"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "MedicationAdministration",
+        "id": "admin-p3-27",
+        "status": "completed",
+        "medicationCodeableConcept": {
+          "coding": [
+            {
+              "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+              "code": "860975",
+              "display": "metformin hydrochloride 500 MG Oral Tablet"
+            }
+          ],
+          "text": "metformin"
+        },
+        "subject": {
+          "reference": "Patient/p3"
+        },
+        "effectiveDateTime": "2026-01-28"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "MedicationAdministration",
+        "id": "admin-p3-28",
+        "status": "completed",
+        "medicationCodeableConcept": {
+          "coding": [
+            {
+              "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+              "code": "860975",
+              "display": "metformin hydrochloride 500 MG Oral Tablet"
+            }
+          ],
+          "text": "metformin"
+        },
+        "subject": {
+          "reference": "Patient/p3"
+        },
+        "effectiveDateTime": "2026-01-01"
       }
     }
   ]

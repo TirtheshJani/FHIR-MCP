@@ -1,124 +1,163 @@
-# fhir-mcp Demo Script
+# fhir-r4b-mcp demo script
 
-This script guides a live demo or asciinema recording of Claude Desktop using all six fhir-mcp tools. Run through the steps in order. Each step shows the query to type and what to verify in Claude's response.
+A run sheet for a live demo or screen recording of Claude Desktop driving all
+six tools. Each step gives the query to type and what to check in the response.
 
----
+## Setup
 
-## Setup (before recording)
+1. Install and wire up the server:
 
-1. Install the package:
    ```bash
-   pip install fhir-mcp
+   pip install fhir-r4b-mcp
    ```
 
-2. Merge the Claude Desktop config block from `examples/claude_desktop_config.json` into your local config file.
-   - macOS: `~/Library/Application Support/Claude/claude_desktop_config.json`
-   - Windows: `%APPDATA%/Claude/claude_desktop_config.json`
+2. Add to `claude_desktop_config.json` (macOS:
+   `~/Library/Application Support/Claude/`, Windows: `%APPDATA%/Claude/`):
 
-   Update the `--bundle` path to the absolute path of `examples/synthea_patients.json.gz` on your machine.
+   ```json
+   {
+     "mcpServers": {
+       "fhir-r4b-mcp": {
+         "command": "fhir-r4b-mcp"
+       }
+     }
+   }
+   ```
 
-3. Restart Claude Desktop.
+   No `--bundle` is needed: the package ships an 8-patient Synthea R4B bundle.
 
-4. Open a new conversation. Confirm the fhir-mcp tools appear in the tool panel (hammer icon).
+3. Restart Claude Desktop and confirm the six tools appear under the tool icon.
 
-Note: "p1" below is a placeholder. Synthea patient resources use UUIDs, so the agent will pick a real UUID at runtime after the Step 1 search (or you can substitute one from the bundle).
+Patient ids are Synthea UUIDs. The two used below exist in the bundled demo
+data:
 
----
+- `cba9886a-c0e5-be29-5d1e-953145461043` (Albert Cormier, male, born 1973)
+- `1680002a-8fd7-c6cd-76ab-1bce857043b6` (Alma Brakus, female, born 1967)
 
-## Step 1 - Search for patients (fhir_search_patients)
+Let the agent discover ids from Step 1 rather than pasting them, so the demo
+shows tool chaining.
 
-**Type:** "Find all patients in the bundle and tell me how many there are."
+## Step 1: search patients
 
-**Verify:**
-- Claude calls `fhir_search_patients` with `criteria: {}`.
-- Response lists Patient resources and reports the total count.
-- No PHI is present; all names and dates are synthetic.
+**Type:** "Find female patients born on or before 1 January 1970."
 
----
+Check:
 
-## Step 2 - Query observations (fhir_get_observations)
+- Claude calls `fhir_search_patients` with
+  `criteria: {"gender": "female", "birthdate": "le1970-01-01"}`.
+- The result names Alma Brakus.
+- The response is an envelope with `total`, `returned` and `truncated`, not a
+  raw list.
 
-**Type:** "Show me the glucose lab results for patient p1."
+## Step 2: search that cannot be satisfied
 
-**Verify:**
-- Claude calls `fhir_get_observations` with `patient_id: "p1"` and `code: "2339-0"`.
-- Response lists Observation resources with glucose values.
-- If p1 has no glucose result, Claude says so rather than hallucinating a value.
+**Type:** "Find all patients with type 2 diabetes."
 
----
+Check:
 
-## Step 3 - Review medications (fhir_get_medications)
+- The tool returns an error naming the supported criteria, because this server
+  cannot search by diagnosis.
+- Claude does **not** present every patient as diabetic. It should instead
+  search patients and check conditions per patient, or say what it cannot do.
 
-**Type:** "What medications is patient p1 prescribed? Is metformin on the list?"
+This step is worth showing: silently ignoring the filter is the failure mode
+this design prevents.
 
-**Verify:**
-- Claude calls `fhir_get_medications` with `patient_id: "p1"`.
-- Response identifies MedicationRequest resources and confirms or denies metformin.
+## Step 3: observations
 
----
+**Type:** "Show recent lab results for Alma."
 
-## Step 4 - Look up conditions (fhir_get_conditions)
+Check:
 
-**Type:** "Does patient p1 have a diagnosis of type-2 diabetes?"
+- Claude calls `fhir_get_observations` with her `patient_id`.
+- She has roughly 1500 observations, so `truncated` is true and Claude should
+  say the list is partial and offer to filter.
 
-**Verify:**
-- Claude calls `fhir_get_conditions` with `patient_id: "p1"`.
-- Response checks SNOMED code 44054006 in the returned Condition resources and reports the clinical status.
+**Type:** "Just her body weight measurements since 2020."
 
----
+Check:
 
-## Step 5 - Review encounter history (fhir_get_encounters)
+- Claude re-calls with a `code` filter and `date: "ge2020-01-01"`.
 
-**Type:** "How many outpatient visits has patient p1 had? When was the most recent one?"
+## Step 4: medications
 
-**Verify:**
-- Claude calls `fhir_get_encounters` with `patient_id: "p1"`.
-- Response counts encounters with class AMB and reports the most recent period.start date.
+**Type:** "What medications is Albert prescribed?"
 
----
+Check:
 
-## Step 6 - Structured adherence query (compute_adherence, structured branch)
+- Claude calls `fhir_get_medications` and lists medication names, status and
+  `authoredOn` dates. Names resolve to real drug names, not bare references.
 
-**Type:** "Did patient p1 take metformin in Q1 2026? What is their adherence ratio?"
+## Step 5: conditions
 
-**Verify:**
-- Claude calls `compute_adherence` with `patient_id: "p1"`, `medication: "metformin"`, and the question text.
-- The routing result shows `"branch": "structured"`.
-- Response includes an `adherence_ratio` between 0.0 and 1.0, computed from MedicationRequest dispense data.
+**Type:** "Does Albert have any cardiovascular diagnoses?"
 
----
+Check:
 
-## Step 7 - Narrative adherence query (compute_adherence, narrative branch)
+- Claude calls `fhir_get_conditions` and answers from the returned list.
 
-**Type:** "Describe patient p1's overall medication adherence pattern."
+## Step 6: encounters
 
-**Verify:**
-- Claude calls `compute_adherence` with the same patient and medication.
-- The routing result shows `"branch": "narrative"`.
-- Response is based on DocumentReference and Composition resources returned by the narrative pipeline, not a computed ratio.
-- Claude summarizes the documents rather than fabricating clinical detail.
+**Type:** "How many encounters has Albert had, and when was the most recent?"
 
----
+Check:
 
-## Step 8 - Ambiguous query (compute_adherence, both branches)
+- Claude calls `fhir_get_encounters` and reads `total` from the envelope rather
+  than counting the truncated page.
 
-**Type:** "Tell me about patient p1's health in general."
+## Step 7: compute_adherence, structured branch
 
-**Verify:**
-- Claude calls `compute_adherence`.
-- The routing result shows `"branch": "ambiguous"`.
-- Response integrates both the structured adherence ratio and the narrative document summary.
+**Type:** "Did Albert take lisinopril during 2024?"
 
----
+Check:
 
-## End of demo
+- Claude calls `compute_adherence`; `branch` is `structured`.
+- On Synthea data the result is usually
+  `status: "insufficient_data"` with a reason, because Synthea does not record
+  dispensed quantities. Claude should report that limitation rather than
+  claiming zero adherence.
 
-All six tools have been exercised:
-- `fhir_search_patients` (Step 1)
-- `fhir_get_observations` (Step 2)
-- `fhir_get_medications` (Step 3)
-- `fhir_get_conditions` (Step 4)
-- `fhir_get_encounters` (Step 5)
-- `compute_adherence` - structured, narrative, and ambiguous branches (Steps 6-8)
+To demonstrate the calculation producing a real number, restart the server
+against the test fixture:
 
-The routing rule in `compute_adherence` is justified by Jani et al., May 2026 preprint (arXiv ID TBD): AUC 0.997 for structured-FHIR-wins classification, AUC 0.843 for narrative-wins free-form QA.
+```bash
+python -m fhir_mcp --bundle tests/fixtures/mini_bundle.json
+```
+
+**Type:** "Did patient p2 take metformin in 2026?"
+
+Check:
+
+- `adherence_ratio` is `0.5`, from 15 administrations against a once-daily
+  schedule over 30 days, with `confidence: "low"` and a note explaining that
+  administration events understate outpatient adherence.
+
+## Step 8: compute_adherence, narrative branch
+
+**Type:** "Describe patient p1's overall adherence pattern."
+
+Check:
+
+- `branch` is `narrative`.
+- The payload contains decoded note **text**, not base64, and Claude summarises
+  it.
+
+## Step 9: compute_adherence, ambiguous branch
+
+**Type:** "Tell me about patient p1."
+
+Check:
+
+- `branch` is `ambiguous` and both `structured` and `narrative` are present.
+
+## Closing points for narration
+
+- Six tools, one seam: swapping `--bundle` for `--fhir-base-url` points the same
+  tools at a live FHIR R4B server.
+- Routing is a documented keyword heuristic behind a `Router` protocol. No
+  trained classifier ships with this package and no accuracy figures are
+  claimed for it.
+- The adherence figure is a naive proxy, not a validated PDC or MPR measure, and
+  the tool says so in its own payload.
+- Synthetic Synthea data only. No authentication, no audit logging: not a
+  component to point at real patient data.

@@ -1,13 +1,7 @@
 {
   "mcpServers": {
-    "fhir-mcp": {
-      "command": "python",
-      "args": [
-        "-m",
-        "fhir_mcp",
-        "--bundle",
-        "/absolute/path/to/synthea_patients.json.gz"
-      ]
+    "fhir-r4b-mcp": {
+      "command": "fhir-r4b-mcp"
     }
   }
 }

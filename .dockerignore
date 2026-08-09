@@ -1,0 +1,15 @@
+.git
+.github
+.claude
+.venv
+.mypy_cache
+.pytest_cache
+.ruff_cache
+__pycache__
+*.egg-info
+dist
+build
+docs
+tests
+examples/synthea_raw*
+synthea-with-dependencies.jar

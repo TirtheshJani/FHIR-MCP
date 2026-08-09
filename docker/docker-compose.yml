@@ -1,9 +1,12 @@
 services:
-  fhir-mcp:
+  fhir-r4b-mcp:
     build:
       context: ..
       dockerfile: docker/Dockerfile
     restart: unless-stopped
+    # Not published to the host: Caddy terminates TLS and proxies to it.
+    expose:
+      - "8000"
   caddy:
     image: caddy:2-alpine
     restart: unless-stopped
@@ -14,7 +17,7 @@ services:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy_data:/data
       - caddy_config:/config
-    depends_on: [fhir-mcp]
+    depends_on: [fhir-r4b-mcp]
 volumes:
   caddy_data:
   caddy_config:

@@ -3,13 +3,27 @@ on:
   push:
     tags: ["v*"]
 jobs:
+  # Publishing runs only if the suite passes on the tagged commit. A tag push
+  # previously went straight to PyPI with no test gate.
+  test:
+    uses: ./.github/workflows/ci.yml
+
   build-and-publish:
+    needs: test
     runs-on: ubuntu-latest
     permissions:
+      contents: read
       id-token: write
     environment: pypi
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v3
       - run: uv build
+      - name: verify the tag matches the packaged version
+        run: |
+          TAG="${GITHUB_REF_NAME#v}"
+          ls dist/ | grep -q "fhir_r4b_mcp-${TAG}" || {
+            echo "tag ${GITHUB_REF_NAME} does not match built version:"; ls dist/; exit 1; }
+      # Trusted Publishing requires one-time setup on PyPI; see
+      # docs/MCP_REGISTRY_ENTRY.md "PyPI setup required before the first release".
       - uses: pypa/gh-action-pypi-publish@release/v1
