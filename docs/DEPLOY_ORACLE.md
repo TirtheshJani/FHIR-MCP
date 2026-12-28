@@ -1,4 +1,13 @@
-# Oracle Always Free ARM Deployment
+# Oracle Always Free ARM deployment
+
+Status: **untested runbook.** No instance of this server is currently running
+anywhere. These are the steps to stand one up, not a description of something
+already deployed.
+
+Before exposing it: the MCP server itself has no authentication. Caddy provides
+TLS but not access control. Anyone who can reach the endpoint can read every
+record in the bundle. Serve synthetic data only, or put an authenticating proxy
+in front of it.
 
 ## Prerequisites
 - Oracle Cloud account (Always Free tier)
@@ -30,8 +39,8 @@ exec sg docker newgrp
 ```bash
 git clone https://github.com/TirtheshJani/FHIR-MCP.git
 cd FHIR-MCP
-sed -i "s/fhir-mcp.example.com/<your-hostname>/" docker/Caddyfile
-docker compose -f docker/docker-compose.yml up -d
+sed -i "s/fhir-mcp\.example\.com/your-hostname.example/" docker/Caddyfile
+docker compose -f docker/docker-compose.yml up -d --build
 ```
 
 ## Systemd unit (auto-restart)
@@ -46,7 +55,7 @@ Requires=docker.service
 Type=oneshot
 RemainAfterExit=yes
 WorkingDirectory=/home/ubuntu/FHIR-MCP
-ExecStart=/usr/bin/docker compose -f docker/docker-compose.yml up -d
+ExecStart=/usr/bin/docker compose -f docker/docker-compose.yml up -d --build
 ExecStop=/usr/bin/docker compose -f docker/docker-compose.yml down
 
 [Install]
@@ -56,12 +65,18 @@ Then `sudo systemctl enable --now fhir-mcp`.
 
 ## Verify
 ```bash
-curl -sf https://<your-hostname>/sse | head -1
+curl -fsS https://your-hostname.example/health
 ```
-Expected: SSE greeting line.
+Expected: a JSON body with `"status": "ok"`, the version, and the tool list.
+
+Do not verify with `curl .../sse | head -1`. `/sse` is a long-lived event
+stream: piping it into `head` both hangs and masks curl's exit status, which is
+how a broken SSE endpoint previously passed its smoke check.
 
 ## Idle-reclaim mitigation
-Oracle Always Free may reclaim idle Ampere instances. A cron heartbeat keeps it active:
+Oracle Always Free may reclaim idle Ampere instances. A cron heartbeat keeps it
+active. Poll `/health`, not `/sse`: a request to `/sse` never completes on its
+own, so cron would accumulate stuck curl processes indefinitely.
 ```cron
-*/15 * * * * curl -sf https://<your-hostname>/sse > /dev/null
+*/15 * * * * curl -fsS --max-time 10 https://your-hostname.example/health > /dev/null
 ```

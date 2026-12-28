@@ -1,3 +1,8 @@
+# Replace fhir-mcp.example.com with your hostname before deploying.
 fhir-mcp.example.com {
-    reverse_proxy fhir-mcp:8000
+    # flush_interval -1 disables response buffering. Without it Caddy buffers the
+    # SSE stream and MCP clients hang waiting for the first event.
+    reverse_proxy fhir-r4b-mcp:8000 {
+        flush_interval -1
+    }
 }

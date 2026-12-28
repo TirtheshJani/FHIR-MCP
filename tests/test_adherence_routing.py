@@ -1,11 +1,9 @@
 from __future__ import annotations
 
-from typing import Any
-
 import pytest
 
 from fhir_mcp.adherence.compute import compute_adherence
-from fhir_mcp.adherence.routing import HeuristicRouter, Intent
+from fhir_mcp.adherence.routing import HeuristicRouter, Intent, Router
 from fhir_mcp.backend.in_memory import InMemoryBackend
 
 
@@ -20,41 +18,71 @@ from fhir_mcp.backend.in_memory import InMemoryBackend
     ],
 )
 def test_detect_intent(question: str, expected: Intent) -> None:
-    router = HeuristicRouter()
-    assert router.detect(question) == expected
+    assert HeuristicRouter().detect(question) == expected
 
 
-def test_structured_branch(mini_bundle: dict[str, Any]) -> None:
-    backend = InMemoryBackend.from_bundle(mini_bundle)
+def test_structured_branch(backend: InMemoryBackend) -> None:
     result = compute_adherence(
         backend,
-        patient_id="p1",
+        patient_id="p2",
         medication="metformin",
-        question="Did patient p1 take metformin between Jan and June 2026?",
+        question="Did patient p2 take metformin between Jan and June 2026?",
     )
+
     assert result["branch"] == "structured"
-    assert "adherence_ratio" in result["structured"]
+    assert result["structured"]["adherence_ratio"] == 0.5
+    assert "narrative" not in result
 
 
-def test_narrative_branch(mini_bundle: dict[str, Any]) -> None:
-    backend = InMemoryBackend.from_bundle(mini_bundle)
+def test_narrative_branch(backend: InMemoryBackend) -> None:
     result = compute_adherence(
         backend,
         patient_id="p1",
         medication="metformin",
         question="Describe patient p1's overall adherence pattern.",
     )
+
     assert result["branch"] == "narrative"
-    assert result["narrative"]["resources"]
+    assert result["narrative"]["documents"]
+    assert "structured" not in result
 
 
-def test_ambiguous_branch_runs_both(mini_bundle: dict[str, Any]) -> None:
-    backend = InMemoryBackend.from_bundle(mini_bundle)
+def test_ambiguous_branch_runs_both(backend: InMemoryBackend) -> None:
     result = compute_adherence(
         backend,
         patient_id="p1",
         medication="metformin",
         question="Tell me about patient p1.",
     )
+
     assert result["branch"] == "ambiguous"
-    assert "structured" in result and "narrative" in result
+    assert "structured" in result
+    assert "narrative" in result
+
+
+def test_routing_basis_is_stated_honestly(backend: InMemoryBackend) -> None:
+    """The payload must not advertise a trained classifier this package does not ship."""
+    result = compute_adherence(
+        backend, patient_id="p1", medication="metformin", question="Tell me about p1."
+    )
+
+    basis = result["routing_basis"].lower()
+    assert "heuristic" in basis
+    assert "auc" not in basis
+
+
+def test_custom_router_is_honoured(backend: InMemoryBackend) -> None:
+    class AlwaysNarrative:
+        def detect(self, question: str) -> Intent:
+            return Intent.NARRATIVE
+
+    router: Router = AlwaysNarrative()
+    result = compute_adherence(
+        backend,
+        patient_id="p1",
+        medication="metformin",
+        question="Did p1 take metformin in 2026?",
+        router=router,
+    )
+
+    assert result["branch"] == "narrative"

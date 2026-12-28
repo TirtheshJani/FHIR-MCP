@@ -1,93 +1,100 @@
-# fhir-mcp Demo Queries
+# fhir-r4b-mcp demo queries
 
-Example queries for testing each tool with a Claude Desktop MCP session backed by the Synthea bundle at `examples/synthea_patients.json.gz`.
+Queries to try once the server is connected to Claude Desktop or another MCP
+client. They work against the 8-patient bundle shipped inside the package, which
+is the default when no `--bundle` is passed.
 
----
+Patient ids are Synthea UUIDs. Two from the bundled demo data:
 
-## 1. fhir_search_patients
+| Patient | id | Notes |
+|---------|----|-------|
+| Albert Cormier | `cba9886a-c0e5-be29-5d1e-953145461043` | male, born 1973, 36 conditions, 162 observations |
+| Alma Brakus | `1680002a-8fd7-c6cd-76ab-1bce857043b6` | female, born 1967, 83 conditions, 1484 observations |
 
-**Query:** "Find all patients in the bundle."
+Start with a search so the agent picks up ids itself rather than being handed one.
 
-Expected agent behaviour: calls `fhir_search_patients` with `criteria: {}` and lists returned Patient resources.
+## 1. Find patients
 
-**Query:** "Are there any female patients over the age of 60?"
+**Query:** "Search for female patients born on or before 1 January 1970."
 
-Expected agent behaviour: calls `fhir_search_patients` with `criteria: {}`, then filters in the answer by birthDate and gender fields from the FHIR Patient resources.
+Expected: calls `fhir_search_patients` with
+`criteria: {"gender": "female", "birthdate": "le1970-01-01"}` and lists the
+matches with names and birth dates.
 
----
+**Query:** "List all patients in the bundle."
 
-## 2. fhir_get_observations
+Expected: calls `fhir_search_patients` with empty criteria. The response is
+bounded, so the agent should mention that only the first 20 of the total were
+returned if `truncated` is true.
 
-**Query:** "Show me the lab results for patient p1."
+**Query:** "Find patients with diabetes."
 
-Expected agent behaviour: calls `fhir_get_observations` with `patient_id: "p1"` and presents the returned Observation resources.
+Expected: the server does not support searching by diagnosis, so the tool
+returns an error naming the supported parameters. A well-behaved agent then
+searches patients and calls `fhir_get_conditions` for each, rather than
+reporting every patient as diabetic.
 
-**Query:** "Has patient p2 had a glucose test (code 2339-0)?"
+## 2. Observations
 
-Expected agent behaviour: calls `fhir_get_observations` with `patient_id: "p2"` and `code: "2339-0"`. Reports whether any results were returned and what values they contain.
+**Query:** "Show the lab results for patient `1680002a-8fd7-c6cd-76ab-1bce857043b6`."
 
----
+Expected: calls `fhir_get_observations`. That patient has 1484 observations, so
+the response is truncated and the agent should say so and offer to narrow down.
 
-## 3. fhir_get_medications
+**Query:** "What is that patient's most recent body weight?"
 
-**Query:** "What medications is patient p1 currently prescribed?"
+Expected: calls `fhir_get_observations` with a `code` filter such as
+`29463-7` or `body weight`, then reports the value and date.
 
-Expected agent behaviour: calls `fhir_get_medications` with `patient_id: "p1"` and lists the MedicationRequest resources, highlighting medication names and status.
+**Query:** "Any observations for that patient since 2020?"
 
-**Query:** "Does patient p3 have a metformin prescription?"
+Expected: calls `fhir_get_observations` with `date: "ge2020-01-01"`.
 
-Expected agent behaviour: calls `fhir_get_medications` with `patient_id: "p3"` and searches the returned MedicationRequest resources for metformin.
+## 3. Medications
 
----
+**Query:** "What medications is patient `cba9886a-c0e5-be29-5d1e-953145461043` prescribed?"
 
-## 4. fhir_get_conditions
+Expected: calls `fhir_get_medications` and lists medication names, status and
+`authoredOn` dates.
 
-**Query:** "What chronic conditions does patient p2 have?"
+## 4. Conditions
 
-Expected agent behaviour: calls `fhir_get_conditions` with `patient_id: "p2"` and presents the Condition resources, noting any SNOMED codes and clinical statuses.
+**Query:** "What conditions does that patient have? Any hypertension?"
 
-**Query:** "Does patient p1 have a diagnosis of type-2 diabetes (SNOMED 44054006)?"
+Expected: calls `fhir_get_conditions` and answers from the returned list rather
+than from memory.
 
-Expected agent behaviour: calls `fhir_get_conditions` with `patient_id: "p1"` and checks for SNOMED code 44054006 in the returned conditions.
+## 5. Encounters
 
----
+**Query:** "How many encounters has that patient had, and when was the latest?"
 
-## 5. fhir_get_encounters
-
-**Query:** "How many clinic visits has patient p3 had?"
-
-Expected agent behaviour: calls `fhir_get_encounters` with `patient_id: "p3"` and counts the returned Encounter resources, noting the encounter classes and dates.
-
-**Query:** "When was patient p1's most recent outpatient encounter?"
-
-Expected agent behaviour: calls `fhir_get_encounters` with `patient_id: "p1"`, sorts encounters by period.start, and reports the most recent one with class AMB or equivalent.
-
----
+Expected: calls `fhir_get_encounters` and reads `total` from the envelope.
 
 ## 6. compute_adherence
 
-**Structured routing — date-bounded adherence:**
+**Query:** "Did patient `cba9886a-c0e5-be29-5d1e-953145461043` take lisinopril in 2024?"
 
-Query: "Did patient p1 take metformin between January and June 2026?"
+Expected: routes to the **structured** branch. On Synthea data this usually
+returns `status: "insufficient_data"` with a reason, because Synthea does not
+record dispensed quantities. A good agent reports that limitation instead of
+claiming zero adherence.
 
-Expected agent behaviour: calls `compute_adherence` with `patient_id: "p1"`, `medication: "metformin"`, and the question text. The heuristic router classifies this as `structured` (date range detected), so the response includes an `adherence_ratio` computed from MedicationRequest dispense data.
+To see the calculation produce a real ratio, run the server against the test
+fixture, which contains administration records:
 
-**Narrative routing — open-ended summary:**
+```bash
+python -m fhir_mcp --bundle tests/fixtures/mini_bundle.json
+```
 
-Query: "Describe patient p1's overall medication adherence pattern."
+Then ask: "Did patient p2 take metformin in 2026?" The structured branch returns
+`adherence_ratio: 0.5` from 15 administrations against a once-daily schedule
+over 30 days.
 
-Expected agent behaviour: calls `compute_adherence` with the question. The heuristic router classifies this as `narrative` (words "describe", "overall", "pattern" detected), so the response includes DocumentReference and Composition resources for the agent to summarize — no ratio is computed.
+**Query:** "Describe patient p1's overall adherence pattern."
 
-**Ambiguous routing — both pipelines:**
+Expected: routes to the **narrative** branch and returns decoded clinical note
+text for the agent to summarise.
 
-Query: "Tell me about patient p2's health."
+**Query:** "Tell me about patient p1."
 
-Expected agent behaviour: calls `compute_adherence`. The router returns `ambiguous`, so both the structured adherence ratio and the narrative document resources are returned. The agent synthesizes both into an answer.
-
----
-
-## Notes
-
-- Replace `p1`, `p2`, `p3` with actual patient IDs when using the full Synthea 100-patient bundle.
-- The `compute_adherence` routing rule is justified by Jani et al., May 2026 preprint (arXiv ID TBD): AUC 0.997 for structured-FHIR-wins classification, AUC 0.843 for narrative-wins QA.
-- No PHI is present in the Synthea bundles. All data is synthetically generated.
+Expected: routes to **ambiguous** and returns both branches.

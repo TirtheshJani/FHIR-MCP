@@ -3,13 +3,26 @@ on:
   push:
     branches: [main, "claude/**"]
   pull_request:
+  workflow_call:
 jobs:
   test:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, ubuntu-24.04-arm]
-        python: ["3.11", "3.12"]
+        include:
+          - os: ubuntu-latest
+            python: "3.11"
+          - os: ubuntu-latest
+            python: "3.12"
+          - os: ubuntu-latest
+            python: "3.13"
+          - os: ubuntu-24.04-arm
+            python: "3.12"
+          # The documented Claude Desktop flow runs on macOS and Windows.
+          - os: macos-latest
+            python: "3.12"
+          - os: windows-latest
+            python: "3.12"
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -17,11 +30,61 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python }}
-      - run: uv pip install --system -e ".[dev]"
+      - run: uv pip install --system -e ".[dev,proxy]"
       - run: ruff check .
       - run: ruff format --check .
       - run: mypy
-      - run: pytest -q
+      - run: pytest -q --cov=fhir_mcp --cov-report=term-missing
+
+  # A fresh install from the built artifacts, which is what a stranger gets.
+  # Catches unpinned-dependency and missing-package-data breakage that an
+  # editable install from the working tree hides.
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install build twine
+      - run: python -m build
+      - run: twine check dist/*
+      - name: install the wheel into a clean venv
+        run: |
+          python -m venv /tmp/venv
+          /tmp/venv/bin/pip install dist/*.whl
+      - name: the console script runs with no arguments
+        run: /tmp/venv/bin/fhir-r4b-mcp --version
+      - name: the demo bundle ships inside the wheel
+        run: |
+          /tmp/venv/bin/python -c "
+          from fhir_mcp.__main__ import build_backend
+          backend = build_backend(None, None)
+          patients = backend.search('Patient', {})
+          assert patients, 'wheel has no usable demo bundle'
+          print(f'{len(patients)} patients from the bundled demo data')
+          "
+      - name: a real MCP client can list and call tools
+        run: |
+          /tmp/venv/bin/pip install mcp
+          /tmp/venv/bin/python - <<'PY'
+          import asyncio, json
+          from mcp import ClientSession, StdioServerParameters
+          from mcp.client.stdio import stdio_client
+
+          async def main():
+              params = StdioServerParameters(command="fhir-r4b-mcp", args=[])
+              async with stdio_client(params) as (r, w), ClientSession(r, w) as s:
+                  await s.initialize()
+                  tools = [t.name for t in (await s.list_tools()).tools]
+                  assert len(tools) == 6, tools
+                  result = await s.call_tool("fhir_search_patients", {"criteria": {}})
+                  payload = json.loads(result.content[0].text)
+                  assert payload["total"] > 0, payload
+                  print(f"{len(tools)} tools, {payload['total']} patients")
+
+          asyncio.run(main())
+          PY
 
   docker-arm:
     runs-on: ubuntu-24.04-arm
@@ -30,5 +93,24 @@ jobs:
       - uses: docker/setup-buildx-action@v3
       - run: docker buildx build --platform linux/arm64 -f docker/Dockerfile -t fhir-mcp:arm64-test --load .
       - run: docker run --rm -d -p 8000:8000 --name fhir-mcp-test fhir-mcp:arm64-test
-      - run: sleep 5 && curl -sf http://127.0.0.1:8000/sse | head -1
-      - run: docker stop fhir-mcp-test
+      - name: wait for health
+        run: |
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:8000/health > /tmp/health.json; then
+              cat /tmp/health.json
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "server did not become healthy"
+          docker logs fhir-mcp-test
+          exit 1
+      # No pipe here: piping to head masks curl's exit code, so the previous
+      # version of this step passed even when /sse returned an error.
+      - name: sse endpoint streams
+        run: |
+          curl -fsS --max-time 5 -N http://127.0.0.1:8000/sse -o /tmp/sse.txt || true
+          grep -q "event:" /tmp/sse.txt || { echo "no SSE event received"; cat /tmp/sse.txt; exit 1; }
+          cat /tmp/sse.txt
+      - if: always()
+        run: docker stop fhir-mcp-test

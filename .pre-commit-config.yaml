@@ -1,13 +1,21 @@
+# Keep `rev` here in step with the ruff and mypy versions CI installs, so a
+# contributor's pre-commit run and CI cannot disagree about formatting.
 repos:
   - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.4.10
+    rev: v0.15.12
     hooks:
       - id: ruff
         args: [--fix]
       - id: ruff-format
   - repo: https://github.com/pre-commit/mirrors-mypy
-    rev: v1.10.0
+    rev: v1.18.2
     hooks:
       - id: mypy
         files: ^src/fhir_mcp/
-        additional_dependencies: [pydantic>=2.0]
+        # The hook runs in its own venv, so every third-party package the
+        # checked sources import must be listed or mypy reports missing imports.
+        additional_dependencies:
+          - mcp>=1.9,<2
+          - starlette>=0.37
+          - uvicorn>=0.30
+          - pydantic>=2.0

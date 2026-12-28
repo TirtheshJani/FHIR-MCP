@@ -9,3 +9,4 @@ build/
 .venv/
 examples/synthea_raw*/
 synthea-with-dependencies.jar
+.coverage
