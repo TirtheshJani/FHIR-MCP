@@ -8,7 +8,7 @@ six tools. Each step gives the query to type and what to check in the response.
 1. Install and wire up the server:
 
    ```bash
-   pip install fhir-r4b-mcp
+   pip install "git+https://github.com/TirtheshJani/FHIR-MCP.git"
    ```
 
 2. Add to `claude_desktop_config.json` (macOS:
@@ -86,7 +86,8 @@ Check:
 Check:
 
 - Claude calls `fhir_get_medications` and lists medication names, status and
-  `authoredOn` dates. Names resolve to real drug names, not bare references.
+  `authoredOn` dates. Prescriptions that point to a separate `Medication` record
+  (3 of Albert's 17) show the bare reference in place of a name.
 
 ## Step 5: conditions
 

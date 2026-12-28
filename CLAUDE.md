@@ -15,6 +15,11 @@ name `fhir-mcp` on PyPI belongs to an unrelated project by a different author.
 Never reintroduce it in install instructions, badges, the registry entry, or
 `[project].name`. There is a test that enforces this.
 
+**Neither name is ours on PyPI yet.** `fhir-r4b-mcp` has not been published, so
+install instructions must use the GitHub URL. A `v*` tag triggers
+`.github/workflows/publish.yml`; do not push one until the PyPI setup in
+`docs/MCP_REGISTRY_ENTRY.md` is done and the owner has decided to publish.
+
 ## Layout
 
 - `fhir_mcp/server.py` MCP server: tool registration, stdio and SSE apps, `/health`.

@@ -26,10 +26,9 @@ their metformin prescription in Q1?") are a poor fit for retrieval over prose.
 Open-ended questions ("describe this patient's adherence behaviour") are a poor
 fit for a dose-count calculation, which has no way to express nuance.
 
-That asymmetry is the subject of work in progress by the author. **The preprint
-is not public yet and no accuracy figures are quoted here**; when it is
-available this post will link it. Nothing in this package is a trained model,
-and no benchmark numbers are claimed for what ships.
+That asymmetry is a design assumption, and this package has not measured it.
+Nothing here is a trained model, and no benchmark numbers are claimed for what
+ships.
 
 ## How compute_adherence works today
 
@@ -72,7 +71,7 @@ window on its own.
 ## Install and quickstart
 
 ```bash
-pip install fhir-r4b-mcp
+pip install "git+https://github.com/TirtheshJani/FHIR-MCP.git"
 ```
 
 The package ships an 8-patient synthetic Synthea bundle, so it runs immediately:

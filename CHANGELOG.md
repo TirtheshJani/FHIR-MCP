@@ -31,6 +31,7 @@ unusable or misleading are fixed.
   search to roughly 356 KB, enough to exhaust an agent's context window in a
   single call. Pass `summary: false` for complete resources and `limit` up to
   200 to page.
+- Install instructions use the GitHub URL. `fhir-r4b-mcp` is not on PyPI yet.
 - Unsupported search criteria now return an error naming the supported
   parameters. They were previously ignored, so a search for a nonexistent name,
   or for a diagnosis, returned every patient.
@@ -51,8 +52,8 @@ unusable or misleading are fixed.
 - `compute_adherence` returns `status: "insufficient_data"` with a reason and a
   null ratio when the record cannot support the calculation, rather than a zero
   that reads as total non-adherence.
-- Medication names now resolve through `medicationReference` to the referenced
-  `Medication` resource. Roughly a third of Synthea MedicationRequests use that
+- `compute_adherence` now resolves medication names through
+  `medicationReference` to the referenced `Medication` resource. Roughly a third of Synthea MedicationRequests use that
   form and previously resolved to an empty string, so they could never match a
   medication name.
 - Patient scoping used a suffix match, so `patient_id: ""` matched every
@@ -107,16 +108,15 @@ unusable or misleading are fixed.
   with a real MCP client.
 - Test suite grew from 32 to 159 tests, covering the SSE transport end to end
   against a live uvicorn process, adherence arithmetic, cross-patient scoping,
-  criteria filtering, response size limits, R4B conformance of every shipped
-  bundle, and CLI error paths.
+  criteria filtering, response size limits, R4B conformance of the demo bundle
+  and the test fixture, and CLI error paths.
 
 ### Removed
 
 - Claims that could not be supported: a live hosted SSE endpoint (none exists),
   a listing in the public MCP registry (not submitted), and specific AUC figures
-  from an unpublished preprint, which were quoted in tool descriptions and
-  payloads that an LLM reads as fact while the shipped router is a keyword
-  regex. `fhir.resources` and `pydantic` were dropped from runtime dependencies;
+  quoted in a tool description that an LLM reads as fact, while the shipped
+  router is a keyword regex. `fhir.resources` and `pydantic` were dropped from runtime dependencies;
   neither is imported by the server.
 
 ## [0.1.0] - 2026-05-18

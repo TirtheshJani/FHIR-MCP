@@ -1,8 +1,8 @@
 """Guards against re-introducing claims the project cannot support.
 
 The tool descriptions and payloads an agent reads previously asserted specific
-AUC figures from an unpublished preprint next to a keyword regex router, and the
-README advertised a live hosted endpoint that does not exist.
+AUC figures next to a keyword regex router, and the README advertised a live
+hosted endpoint that does not exist.
 """
 
 from __future__ import annotations

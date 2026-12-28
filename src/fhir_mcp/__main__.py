@@ -62,7 +62,8 @@ def build_backend(bundle_path: Path | None, fhir_base_url: str | None) -> FhirBa
             from fhir_mcp.backend.hapi_proxy import HapiProxyBackend
         except ImportError as exc:  # pragma: no cover - depends on optional extra
             raise BundleError(
-                "--fhir-base-url needs the 'proxy' extra: pip install 'fhir-r4b-mcp[proxy]'"
+                "--fhir-base-url needs the 'proxy' extra: pip install "
+                '"fhir-r4b-mcp[proxy] @ git+https://github.com/TirtheshJani/FHIR-MCP.git"'
             ) from exc
         logger.info("using HapiProxyBackend base_url=%s", fhir_base_url)
         return HapiProxyBackend(fhir_base_url)
